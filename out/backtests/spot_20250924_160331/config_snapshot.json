@@ -1,0 +1,49 @@
+{
+  "BACKTEST_END": "2023-01-01 23:59:59",
+  "BACKTEST_START": "2022-01-01 00:00:00",
+  "BINANCE_API_KEY": "",
+  "BINANCE_API_SECRET": "",
+  "DATA_DIR": "spot-trading/data",
+  "INITIAL_DEPOSIT_USDT": 10000,
+  "LOG_LEVEL": "INFO",
+  "OUT_BASE_DIR": "spot-trading/out",
+  "PAIR_CONFIGS": {
+    "ETH/USDT": {
+      "ADX_MIN": 40,
+      "MIN_ATR_PCT": 0.006,
+      "DONCHIAN_WIDTH_MIN_PCT": 0.01,
+      "VOL_MA_MULTIPLIER": 2.0,
+      "BREAKOUT_ATR_BUFFER_MULT": 0.15,
+      "RSI_ENTER": 52,
+      "RSI_EXIT": 45,
+      "SMA200_SLOPE_MIN": 0.0001,
+      "REENTRY_WINDOW_BARS": 16,
+      "USE_BREAKOUT_STRATEGY": true,
+      "USE_REENTRY_RELAX": true,
+      "REQUIRE_ABOVE_SMA200": false,
+      "DONCHIAN_PERIOD": 30,
+      "ATR_PERIOD": 14
+    },
+    "BTC/USDT": {
+      "ADX_MIN": 40,
+      "MIN_ATR_PCT": 0.006,
+      "DONCHIAN_WIDTH_MIN_PCT": 0.01,
+      "VOL_MA_MULTIPLIER": 2.0,
+      "BREAKOUT_ATR_BUFFER_MULT": 0.15,
+      "RSI_ENTER": 52,
+      "RSI_EXIT": 42,
+      "SMA200_SLOPE_MIN": 0.0001,
+      "REENTRY_WINDOW_BARS": 16,
+      "USE_BREAKOUT_STRATEGY": true,
+      "USE_REENTRY_RELAX": true,
+      "REQUIRE_ABOVE_SMA200": true,
+      "DONCHIAN_PERIOD": 30,
+      "ATR_PERIOD": 14
+    }
+  },
+  "TIMEFRAME": "4h",
+  "TRADING_PAIRS": [
+    "ETH/USDT",
+    "BTC/USDT"
+  ]
+}

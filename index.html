@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Spot Backtest Visualization</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://unpkg.com/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+  <style>
+    body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; padding: 0; }
+    #container { display: flex; height: 100vh; }
+    #sidebar { width: 240px; border-right: 1px solid #ddd; padding: 12px; box-sizing: border-box; overflow: auto; }
+    #content { flex: 1; padding: 12px; box-sizing: border-box; overflow: auto; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 6px 8px; cursor: pointer; border-radius: 6px; }
+    li:hover, li.active { background: #f2f2f2; }
+    #chart { height: 70vh; border: 1px solid #ddd; }
+    #meta { margin: 8px 0; color: #333; }
+    /* removed raw json */
+  </style>
+</head>
+<body>
+  <div id="container">
+    <div id="sidebar">
+      <h3>Pairs</h3>
+      <ul id="pairs"></ul>
+    </div>
+    <div id="content">
+      <h2 id="title">Spot Visualization</h2>
+      <div id="meta"></div>
+      <div id="chart"></div>
+      <h3>Switches</h3>
+      <table id="switches" style="width:100%;border-collapse:collapse">
+        <thead>
+          <tr>
+            <th style="text-align:left;border-bottom:1px solid #ddd;padding:4px">Time</th>
+            <th style="text-align:left;border-bottom:1px solid #ddd;padding:4px">Action</th>
+            <th style="text-align:right;border-bottom:1px solid #ddd;padding:4px">Price</th>
+            <th style="text-align:right;border-bottom:1px solid #ddd;padding:4px">Equity</th>
+            <th style="text-align:right;border-bottom:1px solid #ddd;padding:4px">Delta</th>
+            <th style="text-align:right;border-bottom:1px solid #ddd;padding:4px">Delta %</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+    </div>
+  </div>
+
+  <script>
+    function qs(name, fallback) {
+      const m = new URLSearchParams(window.location.search).get(name);
+      return m || fallback;
+    }
+    async function fetchPairs() {
+      const res = await fetch('/pairs');
+      return await res.json();
+    }
+    async function fetchData(pair) {
+      const res = await fetch('/data?pair=' + encodeURIComponent(pair));
+      return await res.json();
+    }
+    function toUnixSeconds(ts) {
+      // Input like 'YYYY-MM-DD HH:MM:SS'
+      const t = ts.replace(' ', 'T') + 'Z';
+      return Math.floor(new Date(t).getTime() / 1000);
+    }
+    function setActivePair(pair) {
+      const items = document.querySelectorAll('#pairs li');
+      items.forEach(li => li.classList.toggle('active', li.dataset.pair === pair));
+    }
+    function renderPairs(list, current) {
+      const ul = document.getElementById('pairs');
+      ul.innerHTML = '';
+      list.forEach(p => {
+        const li = document.createElement('li');
+        li.textContent = p;
+        li.dataset.pair = p;
+        li.onclick = () => {
+          history.replaceState({}, '', '?pair=' + encodeURIComponent(p));
+          loadPair(p);
+        };
+        ul.appendChild(li);
+      });
+      if (current) setActivePair(current);
+    }
+
+    function renderSwitchTable(data) {
+      const tbody = document.querySelector('#switches tbody');
+      tbody.innerHTML = '';
+      const rows = (data.switches || []).slice().reverse();
+      for (const ev of rows) {
+        const tr = document.createElement('tr');
+        function td(txt, align='left') {
+          const e = document.createElement('td');
+          e.style.padding = '4px';
+          e.style.textAlign = align;
+          e.textContent = txt;
+          return e;
+        }
+        tr.appendChild(td(ev.time));
+        tr.appendChild(td(ev.action));
+        tr.appendChild(td(Number(ev.price).toFixed(2), 'right'));
+        tr.appendChild(td(Number(ev.equity).toFixed(2), 'right'));
+        tr.appendChild(td(Number(ev.delta_since_prev).toFixed(2), 'right'));
+        tr.appendChild(td((Number(ev.delta_pct_since_prev)).toFixed(2) + '%', 'right'));
+        tbody.appendChild(tr);
+      }
+    }
+    function renderChart(pair, data) {
+      const el = document.getElementById('chart');
+      el.innerHTML = '';
+      const meta = document.getElementById('meta');
+      const series = data.candlestickSeries || [];
+      const markers = data.tradeMarkers || [];
+      const last = series[series.length - 1] || {};
+      meta.textContent = `Bars: ${series.length} | Last: ${(last.value ?? last.close) ?? '-'} | Markers: ${markers.length}`;
+
+      const chart = LightweightCharts.createChart(el, {
+        layout: { textColor: '#222', background: { color: '#fff' } },
+        timeScale: { timeVisible: true, secondsVisible: false },
+        rightPriceScale: { borderVisible: false },
+        grid: { horzLines: { color: '#eee' }, vertLines: { color: '#f7f7f7' } },
+        crosshair: { mode: 1 },
+      });
+      const lineSeries = chart.addLineSeries({ color: '#2962FF', lineWidth: 2 });
+      const dataLine = series.map(d => ({
+        time: toUnixSeconds(d.time),
+        value: Number((d.value !== undefined ? d.value : d.close)),
+      }));
+      lineSeries.setData(dataLine);
+
+      const chartMarkers = markers.map(m => ({
+        time: toUnixSeconds(m.time),
+        position: m.position === 'aboveBar' ? 'aboveBar' : 'belowBar',
+        color: m.color || (m.text?.includes('Stable') ? '#ef5350' : '#26a69a'),
+        shape: (m.shape === 'arrowUp' || m.shape === 'arrowDown') ? m.shape : (m.text?.includes('Stable') ? 'arrowDown' : 'arrowUp'),
+        text: m.text || '',
+      }));
+      lineSeries.setMarkers(chartMarkers);
+
+      window.addEventListener('resize', () => chart.applyOptions({ width: el.clientWidth, height: el.clientHeight }));
+      chart.applyOptions({ width: el.clientWidth, height: el.clientHeight });
+    }
+    async function loadPair(pair) {
+      setActivePair(pair);
+      document.getElementById('title').textContent = pair;
+      const data = await fetchData(pair);
+      renderChart(pair, data);
+      renderSwitchTable(data);
+    }
+    (async function init() {
+      const pairs = await fetchPairs();
+      const current = qs('pair', pairs[0] || '');
+      renderPairs(pairs, current);
+      if (current) loadPair(current);
+    })();
+  </script>
+</body>
+</html>
+
+

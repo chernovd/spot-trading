@@ -1,0 +1,5 @@
+pair,start_equity,end_equity,abs_pnl,pct_pnl,fees_paid,switches_to_crypto,switches_to_stable
+ETH/USDT,5000.00,6214.71,1214.71,24.29,234.34,21,21
+BTC/USDT,5000.00,4855.79,-144.21,-2.88,39.16,4,4
+
+TOTAL,10000.00,11070.51,1070.51,10.71,273.50,,

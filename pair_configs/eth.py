@@ -1,0 +1,34 @@
+# ETH-specific full strategy configuration
+
+PAIR = 'ETH/USDT'
+
+CONFIG = {
+    'ADX_MIN': 25,
+    'MIN_ATR_PCT': 0.006,
+    'DONCHIAN_WIDTH_MIN_PCT': 0.01,
+    'VOL_MA_MULTIPLIER': 2.2,
+    'BREAKOUT_ATR_BUFFER_MULT': 0.1,
+    'RSI_ENTER': 58,
+    'RSI_EXIT': 48,
+    'SMA200_SLOPE_MIN': 0.0001,
+    'REENTRY_WINDOW_BARS': 8,
+    'USE_BREAKOUT_STRATEGY': True,
+    'USE_REENTRY_RELAX': True,
+    'REQUIRE_ABOVE_SMA200': False,
+    'DONCHIAN_PERIOD': 30,
+    'ATR_PERIOD': 14,
+    'USE_BOTTOM_REVERSAL': True,
+    'BOTTOM_RSI_MAX': 35,
+    'BOTTOM_RSI_RECLAIM': 50,
+    'BOTTOM_USE_MIDDLE_RECLAIM': True,
+    'TRAIL_ATR_MULT': 1.8,
+    'USE_PERCENT_TRAIL': True,
+    'TRAIL_PCT': 0.05,
+    'USE_SQUEEZE_BREAKOUT': False,
+    'SQUEEZE_WIDTH_MIN': 0.008,
+    'SQUEEZE_WIDTH_MAX': 0.05,
+    'USE_PERCENT_TRAIL': False,
+    'TRAIL_PCT': 0.0,
+}
+
+
